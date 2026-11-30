@@ -79,6 +79,8 @@ export async function provision() {
   const backupRunner = `/usr/local/lib/pi-agent-kit/${service}-backup.mjs`;
   if (!/^\/[a-zA-Z0-9_./-]+$/.test(backupDir)) throw new Error('For systemd, the backup path may contain only letters, digits, _, -, / and periods.');
   await mkdir(path.dirname(backupRunner), { recursive: true, mode: 0o755 });
+  // install.sh runs under umask 077, which would leave the directory unreadable to the service user.
+  await chmod(path.dirname(backupRunner), 0o755);
   await cp(path.join(root, 'deploy/backup.mjs'), backupRunner);
   run('chown', ['root:root', backupRunner]);
   await chmod(backupRunner, 0o644);
